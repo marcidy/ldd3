@@ -574,11 +574,7 @@ static int snull_tx(struct sk_buff *skb, struct net_device *dev)
 * See https://github.com/torvalds/linux/commit/0290bd291cc0e0488e35e66bf39efcd7d9d9122b
 * for signature change which occurred on kernel 5.6
 */
-#if LINUX_VERSION_CODE < KERNEL_VERSION(5,6,0)
-static void snull_tx_timeout (struct net_device *dev)
-#else
 static void snull_tx_timeout (struct net_device *dev, unsigned int txqueue)
-#endif
 {
 	struct snull_priv *priv = netdev_priv(dev);
 

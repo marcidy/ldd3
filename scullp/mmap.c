@@ -56,9 +56,6 @@ void scullp_vma_close(struct vm_area_struct *vma)
  * pages from a multipage block: when they are unmapped, their count
  * is individually decreased, and would drop to 0.
  */
-#if LINUX_VERSION_CODE < KERNEL_VERSION(4,17,0)
-typedef int vm_fault_t;
-#endif
 static vm_fault_t scullp_vma_nopage(struct vm_fault *vmf)
 {
 	unsigned long offset;

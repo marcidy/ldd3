@@ -118,20 +118,6 @@ int jit_currentime_show(struct seq_file *m, void *v)
 	/* get them four */
 	j1 = jiffies;
 	j2 = get_jiffies_64();
-#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 0, 0)
-	{
-		struct timeval tv1;
-		struct timespec tv2;
-		do_gettimeofday(&tv1);
-		tv2 = current_kernel_time();
-		/* print */
-		seq_printf(m, "0x%08lx 0x%016Lx %10i.%06i\n"
-		       "%40i.%09i\n",
-		       j1, j2,
-		       (int) tv1.tv_sec, (int) tv1.tv_usec,
-		       (int) tv2.tv_sec, (int) tv2.tv_nsec);
-	}
-#else
 	{
 		struct timespec64 tv1;
 		struct timespec64 tv2;
@@ -144,7 +130,6 @@ int jit_currentime_show(struct seq_file *m, void *v)
 		       (int) tv2.tv_sec, (int) tv2.tv_nsec);
 
 	}
-#endif
 
 	return 0;
 }

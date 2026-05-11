@@ -10,9 +10,6 @@
 #define __add_proc_ops_compat_ioctl(pops, fops)
 #endif
 
-#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 6, 0)
-#define proc_ops_wrapper(fops, newname)	(fops)
-#else
 #define proc_ops_wrapper(fops, newname)						\
 ({										\
  	static struct proc_ops newname;						\
@@ -29,6 +26,5 @@
 	__add_proc_ops_compat_ioctl(&newname, fops);				\
 	&newname;								\
 })
-#endif
 
 #endif
