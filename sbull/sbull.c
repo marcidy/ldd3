@@ -132,7 +132,7 @@ static blk_status_t sbull_request(struct blk_mq_hw_ctx *hctx, const struct blk_m
 
 	if (blk_rq_is_passthrough(req)) {
 		printk (KERN_NOTICE "Skip non-fs request\n");
-                ret = BLK_STS_IOERR;  //-EIO
+                ret = BLK_STS_IOERR;
 			goto done;
 	}
 	rq_for_each_segment(bvec, req, iter)
@@ -203,7 +203,7 @@ static blk_status_t sbull_full_request(struct blk_mq_hw_ctx * hctx, const struct
 	blk_mq_start_request (req);
 	if (blk_rq_is_passthrough(req)) {
 		printk (KERN_NOTICE "Skip non-fs request\n");
-		ret = BLK_STS_IOERR; //-EIO;
+		ret = BLK_STS_IOERR;
 		goto done;
 	}
 	sectors_xferred = sbull_xfer_request(dev, req);
