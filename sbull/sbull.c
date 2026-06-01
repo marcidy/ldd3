@@ -220,7 +220,7 @@ done:
  */
 static blk_qc_t sbull_make_request(struct bio *bio)
 {
-	struct sbull_dev *dev = bio->bi_disk->private_data;
+	struct sbull_dev *dev = bio->bi_bdev->bd_disk->private_data;
 	int status;
 
 	status = sbull_xfer_bio(dev, bio);
