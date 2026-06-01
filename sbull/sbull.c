@@ -244,6 +244,20 @@ static blk_qc_t sbull_make_request(struct bio *bio)
 	return BLK_QC_T_NONE;
 }
 
+/*
+ * Revalidate.  WE DO NOT TAKE THE LOCK HERE, for fear of deadlocking
+ * with open.  That needs to be reevaluated.
+ */
+static int sbull_revalidate(struct gendisk *gd)
+{
+	struct sbull_dev *dev = gd->private_data;
+	
+	if (dev->media_change) {
+		dev->media_change = 0;
+		memset (dev->data, 0, dev->size);
+	}
+	return 0;
+}
 
 /*
  * Open and close.
@@ -266,9 +280,7 @@ static int sbull_open(struct block_device *bdev, fmode_t mode)
                 if(bdev_check_media_change(bdev))
                 {
                         struct gendisk *gd = bdev->bd_disk;
-                        const struct block_device_operations *bdo = gd->fops;
-                        if (bdo && bdo->revalidate_disk)
-                                bdo->revalidate_disk(gd);
+			sbull_revalidate(gd);
                 }
 	}
 	dev->users++;
@@ -300,20 +312,6 @@ int sbull_media_changed(struct gendisk *gd)
 	return dev->media_change;
 }
 
-/*
- * Revalidate.  WE DO NOT TAKE THE LOCK HERE, for fear of deadlocking
- * with open.  That needs to be reevaluated.
- */
-int sbull_revalidate(struct gendisk *gd)
-{
-	struct sbull_dev *dev = gd->private_data;
-	
-	if (dev->media_change) {
-		dev->media_change = 0;
-		memset (dev->data, 0, dev->size);
-	}
-	return 0;
-}
 
 /*
  * The "invalidate" function runs out of the device timer; it sets
@@ -373,7 +371,6 @@ static struct block_device_operations sbull_ops = {
 	.open 	         = sbull_open,
 	.release 	 = sbull_release,
 	.submit_bio      = sbull_make_request,
-	.revalidate_disk = sbull_revalidate,
 	.ioctl	         = sbull_ioctl
 };
 
