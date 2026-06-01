@@ -118,7 +118,6 @@ static void sbull_transfer(struct sbull_dev *dev, unsigned long sector,
 /*
  * The simple form of the request function.
  */
-//static void sbull_request(struct request_queue *q)
 static blk_status_t sbull_request(struct blk_mq_hw_ctx *hctx, const struct blk_mq_queue_data* bd)   /* For blk-mq */
 {
 	struct request *req = bd->rq;
@@ -165,14 +164,10 @@ static int sbull_xfer_bio(struct sbull_dev *dev, struct bio *bio)
 
 	/* Do each segment independently. */
 	bio_for_each_segment(bvec, bio, iter) {
-		//char *buffer = __bio_kmap_atomic(bio, i, KM_USER0);
 		char *buffer = kmap_atomic(bvec.bv_page) + bvec.bv_offset;
-		//sbull_transfer(dev, sector, bio_cur_bytes(bio) >> 9,
 		sbull_transfer(dev, sector, (bio_cur_bytes(bio) / KERNEL_SECTOR_SIZE),
 				buffer, bio_data_dir(bio) == WRITE);
-		//sector += bio_cur_bytes(bio) >> 9;
 		sector += (bio_cur_bytes(bio) / KERNEL_SECTOR_SIZE);
-		//__bio_kunmap_atomic(buffer, KM_USER0);
 		kunmap_atomic(buffer);
 	}
 	return 0; /* Always "succeed" */
@@ -188,7 +183,6 @@ static int sbull_xfer_request(struct sbull_dev *dev, struct request *req)
     
 	__rq_for_each_bio(bio, req) {
 		sbull_xfer_bio(dev, bio);
-		//nsect += bio->bi_size/KERNEL_SECTOR_SIZE;
 		nsect += bio->bi_iter.bi_size/KERNEL_SECTOR_SIZE;
 	}
 	return nsect;
@@ -199,31 +193,23 @@ static int sbull_xfer_request(struct sbull_dev *dev, struct request *req)
 /*
  * Smarter request function that "handles clustering".
  */
-//static void sbull_full_request(struct request_queue *q)
 static blk_status_t sbull_full_request(struct blk_mq_hw_ctx * hctx, const struct blk_mq_queue_data * bd)
 {
 	struct request *req = bd->rq;
 	int sectors_xferred;
-	//struct sbull_dev *dev = q->queuedata;
 	struct sbull_dev *dev = req->q->queuedata;
 	blk_status_t  ret;
 
 	blk_mq_start_request (req);
-	//while ((req = blk_fetch_request(q)) != NULL) {
-		//if (req->cmd_type != REQ_TYPE_FS) {
-		if (blk_rq_is_passthrough(req)) {
-			printk (KERN_NOTICE "Skip non-fs request\n");
-			//__blk_end_request(req, -EIO, blk_rq_cur_bytes(req));
-			ret = BLK_STS_IOERR; //-EIO;
-			//continue;
-			goto done;
-		}
-		sectors_xferred = sbull_xfer_request(dev, req);
-		ret = BLK_STS_OK; 
-	done:
-		//__blk_end_request(req, 0, sectors_xferred);
-		blk_mq_end_request (req, ret);
-	//}
+	if (blk_rq_is_passthrough(req)) {
+		printk (KERN_NOTICE "Skip non-fs request\n");
+		ret = BLK_STS_IOERR; //-EIO;
+		goto done;
+	}
+	sectors_xferred = sbull_xfer_request(dev, req);
+	ret = BLK_STS_OK; 
+done:
+	blk_mq_end_request(req, ret);
 	return ret;
 }
 
@@ -234,7 +220,6 @@ static blk_status_t sbull_full_request(struct blk_mq_hw_ctx * hctx, const struct
  */
 static blk_qc_t sbull_make_request(struct bio *bio)
 {
-	//struct sbull_dev *dev = q->queuedata;
 	struct sbull_dev *dev = bio->bi_disk->private_data;
 	int status;
 
@@ -268,7 +253,6 @@ static int sbull_open(struct block_device *bdev, fmode_t mode)
 	struct sbull_dev *dev = bdev->bd_disk->private_data;
 
 	del_timer_sync(&dev->timer);
-	//filp->private_data = dev;
 	spin_lock(&dev->lock);
 	if (! dev->users) 
 	{
@@ -419,7 +403,6 @@ static void setup_device(struct sbull_dev *dev, int which)
 		break;
 
 	    case RM_FULL:
-		//dev->queue = blk_init_queue(sbull_full_request, &dev->lock);
 		dev->queue = blk_mq_init_sq_queue(&dev->tag_set, &mq_ops_full, 128, BLK_MQ_F_SHOULD_MERGE);
 		if (dev->queue == NULL)
 			goto out_vfree;
@@ -430,7 +413,6 @@ static void setup_device(struct sbull_dev *dev, int which)
         	/* fall into.. */
 	
 	    case RM_SIMPLE:
-		//dev->queue = blk_init_queue(sbull_request, &dev->lock);
 		dev->queue = blk_mq_init_sq_queue(&dev->tag_set, &mq_ops_simple, 128, BLK_MQ_F_SHOULD_MERGE);
 		if (dev->queue == NULL)
 			goto out_vfree;
@@ -504,7 +486,6 @@ static void sbull_exit(void)
 		}
 		if (dev->queue) {
 			if (request_mode == RM_NOQUEUE)
-				//kobject_put (&dev->queue->kobj);
 				blk_put_queue(dev->queue);
 			else
 				blk_cleanup_queue(dev->queue);
