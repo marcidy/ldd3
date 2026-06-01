@@ -87,15 +87,6 @@ struct sbull_dev {
 
 static struct sbull_dev *Devices = NULL;
 
-/**
-* See https://github.com/openzfs/zfs/pull/10187/
-*/
-static inline struct request_queue *
-blk_generic_alloc_queue(int node_id)
-{
-	return (blk_alloc_queue(node_id));
-}
-
 /*
  * Handle an I/O request.
  */
@@ -372,6 +363,8 @@ static struct blk_mq_ops mq_ops_full = {
  */
 static void setup_device(struct sbull_dev *dev, int which)
 {
+	struct gendisk *disk;
+	int ret;
 	/*
 	 * Get some memory.
 	 */
@@ -392,19 +385,21 @@ static void setup_device(struct sbull_dev *dev, int which)
 
 	
 	/*
-	 * The I/O queue, depending on whether we are using our own
-	 * make_request function or not.
+	 * Configure a tag_set depending on the request_mode parameter.
+	 * The tag_set configuration drives allocation, queue creation,
+	 * and manages the queue operations selected by request_mode.
 	 */
 	switch (request_mode) {
 	    case RM_NOQUEUE:
-		dev->queue =  blk_generic_alloc_queue(NUMA_NO_NODE);
-		if (dev->queue == NULL)
-			goto out_vfree;
+	    /*
+	     * No tag_set configuration required, the queue will be
+	     * managed by the gendisk creation
+	     */
 		break;
 
 	    case RM_FULL:
-		dev->queue = blk_mq_init_sq_queue(&dev->tag_set, &mq_ops_full, 128, BLK_MQ_F_SHOULD_MERGE);
-		if (dev->queue == NULL)
+		ret = blk_mq_alloc_sq_tag_set(&dev->tag_set, &mq_ops_full, 128, BLK_MQ_F_SHOULD_MERGE);
+		if (!ret)
 			goto out_vfree;
 		break;
 
@@ -413,32 +408,40 @@ static void setup_device(struct sbull_dev *dev, int which)
         	/* fall into.. */
 	
 	    case RM_SIMPLE:
-		dev->queue = blk_mq_init_sq_queue(&dev->tag_set, &mq_ops_simple, 128, BLK_MQ_F_SHOULD_MERGE);
-		if (dev->queue == NULL)
+		ret = blk_mq_alloc_sq_tag_set(&dev->tag_set, &mq_ops_simple, 128, BLK_MQ_F_SHOULD_MERGE);
+		if (!ret)
 			goto out_vfree;
 		break;
 	}
-	blk_queue_logical_block_size(dev->queue, hardsect_size);
-	dev->queue->queuedata = dev;
-	/*
-	 * And the gendisk structure.
+	/* Create and allocate the gendisk, which allocates
+	 * queue, sets qeueue-?queuedata = dev, and assoicates
+	 * queue with disk and vice versa
 	 */
-	dev->gd = alloc_disk(SBULL_MINORS);
-	if (! dev->gd) {
+	disk = blk_mq_alloc_disk(&dev->tag_set, dev);
+	if (IS_ERR(disk)) {
 		printk (KERN_NOTICE "alloc_disk failure\n");
-		goto out_vfree;
+		goto out_free_tag_set;
 	}
-	dev->gd->major = sbull_major;
-	dev->gd->first_minor = which*SBULL_MINORS;
-	dev->gd->fops = &sbull_ops;
-	dev->gd->queue = dev->queue;
-	dev->gd->private_data = dev;
-	snprintf (dev->gd->disk_name, 32, "sbull%c", which + 'a');
-	set_capacity(dev->gd, nsectors*(hardsect_size/KERNEL_SECTOR_SIZE));
-	add_disk(dev->gd);
+	disk->major = sbull_major;
+	disk->first_minor = which*SBULL_MINORS;
+	disk->fops = &sbull_ops;
+	disk->queue = dev->queue;
+	disk->private_data = dev;
+	snprintf (disk->disk_name, 32, "sbull%c", which + 'a');
+	set_capacity(disk, nsectors*(hardsect_size/KERNEL_SECTOR_SIZE));
+
+	dev->gd = disk;
+	dev->queue = disk->queue;
+
+	blk_queue_logical_block_size(dev->queue, hardsect_size);
+
+	add_disk(disk);
 	return;
 
-  out_vfree:
+out_free_tag_set:
+	blk_mq_free_tag_set(&dev->tag_set);
+
+out_vfree:
 	if (dev->data)
 		vfree(dev->data);
 }
