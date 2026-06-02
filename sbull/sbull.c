@@ -142,6 +142,19 @@ done:
 	return ret;
 }
 
+/*
+ * bio_cur_bytes replacement for removed kernel function
+ * blq_rq_cur_bytes is the kernel function to use, but it requires
+ * a request, which is not easily available in this context.
+ */
+static int inline bio_cur_bytes(struct bio *bio)
+{
+	if (!bio)
+		return 0;
+	if (!bio_has_data(bio))
+		return bio->bi_iter.bi_size;
+	return bio_iovec(bio).bv_len;
+}
 
 /*
  * Transfer a single BIO.
