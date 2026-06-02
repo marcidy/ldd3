@@ -486,12 +486,6 @@ static void sbull_exit(void)
 			del_gendisk(dev->gd);
 			put_disk(dev->gd);
 		}
-		if (dev->queue) {
-			if (request_mode == RM_NOQUEUE)
-				blk_put_queue(dev->queue);
-			else
-				blk_cleanup_queue(dev->queue);
-		}
 		if (dev->data)
 			vfree(dev->data);
 	}
