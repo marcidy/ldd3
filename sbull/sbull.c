@@ -208,7 +208,7 @@ done:
 /*
  * The direct make request version.
  */
-static blk_qc_t sbull_make_request(struct bio *bio)
+void sbull_make_request(struct bio *bio)
 {
 	struct sbull_dev *dev = bio->bi_bdev->bd_disk->private_data;
 	int status;
@@ -216,7 +216,6 @@ static blk_qc_t sbull_make_request(struct bio *bio)
 	status = sbull_xfer_bio(dev, bio);
 	bio->bi_status = status;
 	bio_endio(bio);
-	return BLK_QC_T_NONE;
 }
 
 /*
