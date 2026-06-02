@@ -165,8 +165,8 @@ static void tiny_close(struct tty_struct *tty, struct file *file)
 		do_close(tiny);
 }
 
-static int tiny_write(struct tty_struct *tty,
-		      const unsigned char *buffer, int count)
+static ssize_t tiny_write(struct tty_struct *tty,
+		      const u8 *buffer, size_t count)
 {
 	struct tiny_serial *tiny = tty->driver_data;
 	int i;
