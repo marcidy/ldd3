@@ -434,7 +434,11 @@ static void setup_device(struct sbull_dev *dev, int which)
 
 	blk_queue_logical_block_size(dev->queue, hardsect_size);
 
-	add_disk(disk);
+	ret = add_disk(disk);
+	if (!ret) {
+		del_gendisk(disk);
+		goto out_free_tag_set;
+	}
 	return;
 
 out_free_tag_set:
