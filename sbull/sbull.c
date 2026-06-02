@@ -111,7 +111,7 @@ static void sbull_transfer(struct sbull_dev *dev, unsigned long sector,
 static blk_status_t sbull_request(struct blk_mq_hw_ctx *hctx, const struct blk_mq_queue_data* bd)   /* For blk-mq */
 {
 	struct request *req = bd->rq;
-	struct sbull_dev *dev = req->rq_disk->private_data;
+	struct sbull_dev *dev = req->q->queuedata;
         struct bio_vec bvec;
         struct req_iterator iter;
         sector_t pos_sector = blk_rq_pos(req);
@@ -413,7 +413,7 @@ static void setup_device(struct sbull_dev *dev, int which)
 		break;
 	}
 	/* Create and allocate the gendisk, which allocates
-	 * queue, sets qeueue-?queuedata = dev, and assoicates
+	 * queue, sets qeueue->queuedata = dev, and assoicates
 	 * queue with disk and vice versa
 	 */
 	disk = blk_mq_alloc_disk(&dev->tag_set, dev);
