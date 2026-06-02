@@ -250,23 +250,17 @@ static int sbull_revalidate(struct gendisk *gd)
  * Open and close.
  */
 
-static int sbull_open(struct block_device *bdev, fmode_t mode)
+static int sbull_open(struct gendisk *disk, fmode_t mode)
 {
-	struct sbull_dev *dev = bdev->bd_disk->private_data;
+	struct sbull_dev *dev = disk->private_data;
 
 	del_timer_sync(&dev->timer);
 	spin_lock(&dev->lock);
 	if (! dev->users) 
 	{
-                /* For newer kernels (as of 5.10), bdev_check_media_change()
-                 * is used, in favor of check_disk_change(),
-                 * with the modification that invalidation
-                 * is no longer forced. */
-
-                if(bdev_check_media_change(bdev))
+                if(disk_check_media_change(disk))
                 {
-                        struct gendisk *gd = bdev->bd_disk;
-			sbull_revalidate(gd);
+			sbull_revalidate(disk);
                 }
 	}
 	dev->users++;
