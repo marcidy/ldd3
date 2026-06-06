@@ -28,6 +28,7 @@
 #include <linux/aio.h>
 #include <linux/uaccess.h>
 #include <linux/uio.h>	/* iov_iter* */
+#include "scull-async.h"
 
 
 /*
