@@ -139,7 +139,7 @@ static inline void shortp_incr_out_bp(volatile unsigned char **bp, int incr)
  * that this lock be held.
  */
 static spinlock_t shortp_out_lock;
-volatile static int shortp_output_active;
+static volatile int shortp_output_active;
 DECLARE_WAIT_QUEUE_HEAD(shortp_empty_queue); /* waked when queue empties */
 
 /*
