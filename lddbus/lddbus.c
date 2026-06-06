@@ -46,7 +46,7 @@ static int ldd_uevent(const struct device *dev, struct kobj_uevent_env *env)
 /*
  * Match LDD devices to drivers.  Just do a simple name test.
  */
-static int ldd_match(struct device *dev, struct device_driver *driver)
+static int ldd_match(struct device *dev, const struct device_driver *driver)
 {
 	return !strncmp(dev_name(dev), driver->name, strlen(driver->name));
 }
