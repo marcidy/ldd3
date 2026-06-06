@@ -91,6 +91,9 @@ DECLARE_WAIT_QUEUE_HEAD(short_queue);
 void short_do_tasklet(struct tasklet_struct *);
 DECLARE_TASKLET(short_tasklet, short_do_tasklet);
 
+/* Set up specific workqueue instead of defaulting to system workqueues */
+struct workqueue_struct *short_workqueue;
+
 /*
  * Atomicly increment an index into short_buffer
  */
@@ -417,7 +420,7 @@ irqreturn_t short_wq_interrupt(int irq, void *dev_id)
 	short_incr_tv(&tv_head);
 
 	/* Queue the bh. Don't worry about multiple enqueueing */
-	schedule_work(&short_wq);
+	queue_work(short_workqueue, &short_wq);
 
 	short_wq_count++; /* record that an interrupt arrived */
 	return IRQ_HANDLED;
@@ -597,6 +600,8 @@ int short_init(void)
 	short_buffer = __get_free_pages(GFP_KERNEL,0); /* never fails */  /* FIXME */
 	short_head = short_tail = short_buffer;
 
+	/* Allocate the workqueue */
+	short_workqueue = create_workqueue("short_workqueue");
 	/*
 	 * Fill the workqueue structure, used for the bottom half handler.
 	 * The cast is there to prevent warnings about the type of the
@@ -686,7 +691,8 @@ void short_cleanup(void)
 	if (tasklet)
 		tasklet_disable(&short_tasklet);
 	else
-		flush_scheduled_work();
+		flush_workqueue(short_workqueue);
+	destroy_workqueue(short_workqueue);
 	unregister_chrdev(major, "short");
 	if (use_mem) {
 		iounmap((void __iomem *)short_base);
