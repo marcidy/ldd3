@@ -17,6 +17,8 @@ ifneq ($(KERNELRELEASE),)
 
 obj-m	:= tiny_tty.o tiny_serial.o
 
+ccflags-y += $(EXTRA_CFLAGS)
+
 else
 
 KERNELDIR ?= /lib/modules/$(shell uname -r)/build

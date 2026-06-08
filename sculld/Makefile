@@ -20,6 +20,8 @@ sculld-objs := main.o mmap.o scull-shared/scull-async.o
 
 obj-m	:= sculld.o
 
+ccflags-y += $(EXTRA_CFLAGS)
+
 else
 
 KERNELDIR ?= /lib/modules/$(shell uname -r)/build

@@ -15,7 +15,8 @@ EXTRA_CFLAGS += -I..
 ifneq ($(KERNELRELEASE),)
 # call from kernel build system
 
-obj-m	:= short.o
+obj-m		:= short.o
+ccflags-y 	+= $(EXTRA_CFLAGS)
 
 else
 

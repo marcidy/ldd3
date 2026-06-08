@@ -15,6 +15,8 @@ ifneq ($(KERNELRELEASE),)
 
 obj-m	:= simple.o
 
+ccflags-y += $(EXTRA_CFLAGS)
+
 else
 
 KERNELDIR ?= /lib/modules/$(shell uname -r)/build

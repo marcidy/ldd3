@@ -21,6 +21,8 @@ scull-objs := main.o pipe.o access.o
 
 obj-m	:= scull.o
 
+ccflags-y += $(EXTRA_CFLAGS)
+
 else
 
 KERNELDIR ?= /lib/modules/$(shell uname -r)/build

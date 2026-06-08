@@ -8,6 +8,8 @@ ifneq ($(KERNELRELEASE),)
 
 obj-m	:= shortprint.o
 
+ccflags-y += $(EXTRA_CFLAGS)
+
 else
 
 KERNELDIR ?= /lib/modules/$(shell uname -r)/build
