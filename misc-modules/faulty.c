@@ -24,7 +24,7 @@
 #include <linux/uaccess.h>
 
 MODULE_LICENSE("Dual BSD/GPL");
-
+MODULE_DESCRIPTION("faulty Module from LDD3");
 
 int faulty_major = 0;
 

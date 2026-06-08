@@ -66,3 +66,4 @@ module_init(data_init);
 module_exit(data_cleanup);
 
 MODULE_LICENSE("Dual BSD/GPL");
+MODULE_DESCRIPTION("kdataalign Module from LDD3");

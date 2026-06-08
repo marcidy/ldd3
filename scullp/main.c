@@ -45,6 +45,7 @@ module_param(scullp_qset, int, 0);
 module_param(scullp_order, int, 0);
 MODULE_AUTHOR("Alessandro Rubini");
 MODULE_LICENSE("Dual BSD/GPL");
+MODULE_DESCRIPTION("scullp Module from LDD3");
 
 struct scullp_dev *scullp_devices; /* allocated in scullp_init */
 

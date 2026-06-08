@@ -25,6 +25,7 @@
 #include <linux/completion.h>
 
 MODULE_LICENSE("Dual BSD/GPL");
+MODULE_DESCRIPTION("complete Module from LDD3");
 
 static int complete_major = 0;
 

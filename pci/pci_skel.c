@@ -60,6 +60,7 @@ static void __exit pci_skel_exit(void)
 }
 
 MODULE_LICENSE("GPL");
+MODULE_DESCRIPTION("pci Module from LDD3");
 
 module_init(pci_skel_init);
 module_exit(pci_skel_exit);

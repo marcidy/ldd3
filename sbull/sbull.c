@@ -30,6 +30,7 @@
 #include <linux/bio.h>
 
 MODULE_LICENSE("Dual BSD/GPL");
+MODULE_DESCRIPTION("sbull Module from LDD3");
 
 static int sbull_major = 0;
 module_param(sbull_major, int, 0);

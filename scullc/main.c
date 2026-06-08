@@ -47,6 +47,7 @@ module_param(scullc_qset, int, 0);
 module_param(scullc_quantum, int, 0);
 MODULE_AUTHOR("Alessandro Rubini");
 MODULE_LICENSE("Dual BSD/GPL");
+MODULE_DESCRIPTION("scullc Module from LDD3");
 
 struct scullc_dev *scullc_devices; /* allocated in scullc_init */
 

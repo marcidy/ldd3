@@ -26,6 +26,7 @@
 
 MODULE_AUTHOR("Jonathan Corbet");
 MODULE_LICENSE("Dual BSD/GPL");
+MODULE_DESCRIPTION("lddbus Module from LDD3");
 static char *Version = "$Revision: 1.9 $";
 
 /*

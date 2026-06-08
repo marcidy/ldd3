@@ -347,3 +347,4 @@ module_init (usb_skel_init);
 module_exit (usb_skel_exit);
 
 MODULE_LICENSE("GPL");
+MODULE_DESCRIPTION("usb Module from LDD3");

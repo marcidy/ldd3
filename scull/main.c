@@ -52,6 +52,7 @@ module_param(scull_qset, int, S_IRUGO);
 
 MODULE_AUTHOR("Alessandro Rubini, Jonathan Corbet");
 MODULE_LICENSE("Dual BSD/GPL");
+MODULE_DESCRIPTION("scull Module from LDD3");
 
 struct scull_dev *scull_devices;	/* allocated in scull_init_module */
 

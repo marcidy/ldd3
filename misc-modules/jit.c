@@ -45,6 +45,7 @@ module_param(delay, int, 0);
 
 MODULE_AUTHOR("Alessandro Rubini");
 MODULE_LICENSE("Dual BSD/GPL");
+MODULE_DESCRIPTION("jit Module from LDD3");
 
 /* use these as data pointers, to implement four files in one function */
 enum jit_files {
