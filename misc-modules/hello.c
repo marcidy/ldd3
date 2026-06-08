@@ -4,6 +4,7 @@
 #include <linux/init.h>
 #include <linux/module.h>
 MODULE_LICENSE("Dual BSD/GPL");
+MODULE_DESCRIPTION("hello Module from LDD3");
 
 static int hello_init(void)
 {

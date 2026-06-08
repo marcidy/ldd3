@@ -25,6 +25,7 @@
 #include <linux/wait.h>
 
 MODULE_LICENSE("Dual BSD/GPL");
+MODULE_DESCRIPTION("sleepy Module from LDD3");
 
 static int sleepy_major = 0;
 

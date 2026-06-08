@@ -31,6 +31,7 @@
 
 #include "proc_ops_version.h"
 MODULE_LICENSE("Dual BSD/GPL");
+MODULE_DESCRIPTION("jiq Module from LDD3");
 
 /*
  * The delay for the delayed workqueue timer file.

@@ -36,6 +36,7 @@ static int simple_major = 0;
 module_param(simple_major, int, 0);
 MODULE_AUTHOR("Jonathan Corbet");
 MODULE_LICENSE("Dual BSD/GPL");
+MODULE_DESCRIPTION("simple Module from LDD3");
 
 
 /*

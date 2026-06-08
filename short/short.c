@@ -80,6 +80,7 @@ module_param(share, int, 0);
 
 MODULE_AUTHOR ("Alessandro Rubini");
 MODULE_LICENSE("Dual BSD/GPL");
+MODULE_DESCRIPTION("short Module from LDD3");
 
 
 unsigned long short_buffer = 0;

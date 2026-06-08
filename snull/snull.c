@@ -41,7 +41,7 @@
 
 MODULE_AUTHOR("Alessandro Rubini, Jonathan Corbet");
 MODULE_LICENSE("Dual BSD/GPL");
-
+MODULE_DESCRIPTION("snull Module from LDD3");
 
 /*
  * Transmitter lockup simulation, normally disabled.

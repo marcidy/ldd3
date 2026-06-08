@@ -15,7 +15,7 @@
 
 MODULE_AUTHOR("Jonathan Corbet");
 MODULE_LICENSE("Dual BSD/GPL");
-
+MODULE_DESCRIPTION("seq Module from LDD3");
 
 
 /*

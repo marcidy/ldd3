@@ -6,6 +6,7 @@
 #include <linux/moduleparam.h>
 
 MODULE_LICENSE("Dual BSD/GPL");
+MODULE_DESCRIPTION("hellop Module from LDD3");
 
 /*                                                        
  * These lines, although not shown in the book,           

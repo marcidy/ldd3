@@ -45,3 +45,4 @@ module_init(data_init);
 module_exit(data_cleanup);
 
 MODULE_LICENSE("Dual BSD/GPL");
+MODULE_DESCRIPTION("kdatasize Module from LDD3");

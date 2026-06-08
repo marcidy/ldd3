@@ -64,6 +64,7 @@ module_param(delay, int, 0);
 
 MODULE_AUTHOR ("Jonathan Corbet");
 MODULE_LICENSE("Dual BSD/GPL");
+MODULE_DESCRIPTION("shortprint Module from LDD3");
 
 /*
  * Forwards.

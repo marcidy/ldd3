@@ -41,6 +41,7 @@ int silly_major = 0;
 module_param(silly_major, int, 0);
 MODULE_AUTHOR("Alessandro Rubini");
 MODULE_LICENSE("Dual BSD/GPL");
+MODULE_DESCRIPTION("silly Module from LDD3");
 
 /*
  * The devices access the 640k-1M memory.
