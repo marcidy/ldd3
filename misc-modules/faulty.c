@@ -28,7 +28,7 @@ MODULE_LICENSE("Dual BSD/GPL");
 
 int faulty_major = 0;
 
-ssize_t faulty_read(struct file *filp, char __user *buf,
+static ssize_t faulty_read(struct file *filp, char __user *buf,
 		    size_t count, loff_t *pos)
 {
 	int i;
@@ -46,7 +46,7 @@ ssize_t faulty_read(struct file *filp, char __user *buf,
 	return ret;
 }
 
-ssize_t faulty_write (struct file *filp, const char __user *buf, size_t count,
+static ssize_t faulty_write (struct file *filp, const char __user *buf, size_t count,
 		loff_t *pos)
 {
 	/* make a simple fault by dereferencing a NULL pointer */
@@ -63,7 +63,7 @@ struct file_operations faulty_fops = {
 };
 
 
-int faulty_init(void)
+static int faulty_init(void)
 {
 	int result;
 
@@ -79,7 +79,7 @@ int faulty_init(void)
 	return 0;
 }
 
-void faulty_cleanup(void)
+static void faulty_cleanup(void)
 {
 	unregister_chrdev(faulty_major, "faulty");
 }

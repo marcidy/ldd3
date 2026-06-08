@@ -58,7 +58,7 @@ enum jit_files {
  * This function prints one line of data, after sleeping one second.
  * It can sleep in different ways, according to the data pointer
  */
-int jit_fn_show(struct seq_file *m, void *v)
+static int jit_fn_show(struct seq_file *m, void *v)
 {
 	unsigned long j0, j1; /* jiffies */
 	wait_queue_head_t wait;
@@ -110,7 +110,7 @@ static const struct file_operations jit_fn_fops = {
 /*
  * This file, on the other hand, returns the current time forever
  */
-int jit_currentime_show(struct seq_file *m, void *v)
+static int jit_currentime_show(struct seq_file *m, void *v)
 {
 	unsigned long j1;
 	u64 j2;
@@ -165,7 +165,7 @@ struct jit_data {
 };
 #define JIT_ASYNC_LOOPS 5
 
-void jit_timer_fn(struct timer_list *t)
+static void jit_timer_fn(struct timer_list *t)
 {
 	struct jit_data *data = from_timer(data, t, timer);
 	unsigned long j = jiffies;
@@ -183,7 +183,7 @@ void jit_timer_fn(struct timer_list *t)
 }
 
 /* the /proc function: allocate everything to allow concurrency */
-int jit_timer_show(struct seq_file *m, void *v)
+static int jit_timer_show(struct seq_file *m, void *v)
 {
 	struct jit_data *data;
 	unsigned long j = jiffies;
@@ -230,7 +230,7 @@ static const struct file_operations jit_timer_fops = {
 	.release	= single_release,
 };
 
-void jit_tasklet_fn(unsigned long arg)
+static void jit_tasklet_fn(unsigned long arg)
 {
 	struct jit_data *data = (struct jit_data *)arg;
 	unsigned long j = jiffies;
@@ -250,7 +250,7 @@ void jit_tasklet_fn(unsigned long arg)
 }
 
 /* the /proc function: allocate everything to allow concurrency */
-int jit_tasklet_show(struct seq_file *m, void *v)
+static int jit_tasklet_show(struct seq_file *m, void *v)
 {
 	struct jit_data *data;
 	unsigned long j = jiffies;
@@ -306,7 +306,7 @@ static const struct file_operations jit_tasklet_fops = {
 	.release	= single_release,
 };
 
-int __init jit_init(void)
+static int __init jit_init(void)
 {
 	proc_create("currentime", 0, NULL,
 	    proc_ops_wrapper(&jit_currentime_fops, jit_currentime_pops));
@@ -329,7 +329,7 @@ int __init jit_init(void)
 	return 0; /* success */
 }
 
-void __exit jit_cleanup(void)
+static void __exit jit_cleanup(void)
 {
 	remove_proc_entry("currentime", NULL);
 	remove_proc_entry("jitbusy", NULL);

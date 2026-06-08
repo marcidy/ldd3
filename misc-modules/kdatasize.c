@@ -26,7 +26,7 @@ static void data_cleanup(void)
 	/* never called */
 }
 
-int data_init(void)
+static int data_init(void)
 {
 	/* print information and return an error */
 	printk("arch   Size:  char  short  int  long   ptr long-long "
