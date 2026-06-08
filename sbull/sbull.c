@@ -387,7 +387,12 @@ static void setup_device(struct sbull_dev *dev, int which)
 	 */
         timer_setup(&dev->timer, sbull_invalidate, 0);
 
-
+	/*
+	 * Bundle device queue limits into a struct queue_limits
+	 */
+	struct queue_limits lim = {
+		.logical_block_size  = hardsect_size,
+	};
 	
 	/*
 	 * Configure a tag_set depending on the request_mode parameter.
@@ -422,7 +427,7 @@ static void setup_device(struct sbull_dev *dev, int which)
 	 * queue, sets qeueue->queuedata = dev, and assoicates
 	 * queue with disk and vice versa
 	 */
-	disk = blk_mq_alloc_disk(&dev->tag_set, dev);
+	disk = blk_mq_alloc_disk(&dev->tag_set, &lim, dev);
 	if (IS_ERR(disk)) {
 		printk (KERN_NOTICE "alloc_disk failure\n");
 		goto out_free_tag_set;
@@ -437,8 +442,6 @@ static void setup_device(struct sbull_dev *dev, int which)
 
 	dev->gd = disk;
 	dev->queue = disk->queue;
-
-	blk_queue_logical_block_size(dev->queue, hardsect_size);
 
 	ret = add_disk(disk);
 	if (!ret) {
