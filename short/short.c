@@ -115,7 +115,7 @@ static inline void short_incr_bp(volatile unsigned long *index, int delta)
  * generates interrupts.  
  */
 
-int short_open (struct inode *inode, struct file *filp)
+static int short_open (struct inode *inode, struct file *filp)
 {
 	extern struct file_operations short_i_fops;
 
@@ -125,7 +125,7 @@ int short_open (struct inode *inode, struct file *filp)
 }
 
 
-int short_release (struct inode *inode, struct file *filp)
+static int short_release (struct inode *inode, struct file *filp)
 {
 	return 0;
 }
@@ -135,7 +135,7 @@ int short_release (struct inode *inode, struct file *filp)
 
 enum short_modes {SHORT_DEFAULT=0, SHORT_PAUSE, SHORT_STRING, SHORT_MEMORY};
 
-ssize_t do_short_read (struct inode *inode, struct file *filp, char __user *buf,
+static ssize_t do_short_read (struct inode *inode, struct file *filp, char __user *buf,
 		size_t count, loff_t *f_pos)
 {
 	int retval = count, minor = iminor (inode);
@@ -191,14 +191,14 @@ ssize_t do_short_read (struct inode *inode, struct file *filp, char __user *buf,
 /*
  * Version-specific methods for the fops structure.  FIXME don't need anymore.
  */
-ssize_t short_read(struct file *filp, char __user *buf, size_t count, loff_t *f_pos)
+static ssize_t short_read(struct file *filp, char __user *buf, size_t count, loff_t *f_pos)
 {
 	return do_short_read(file_dentry(filp)->d_inode, filp, buf, count, f_pos);
 }
 
 
 
-ssize_t do_short_write (struct inode *inode, struct file *filp, const char __user *buf,
+static ssize_t do_short_write (struct inode *inode, struct file *filp, const char __user *buf,
 		size_t count, loff_t *f_pos)
 {
 	int retval = count, minor = iminor(inode);
@@ -252,7 +252,7 @@ ssize_t do_short_write (struct inode *inode, struct file *filp, const char __use
 }
 
 
-ssize_t short_write(struct file *filp, const char __user *buf, size_t count,
+static ssize_t short_write(struct file *filp, const char __user *buf, size_t count,
 		loff_t *f_pos)
 {
 	return do_short_write(file_dentry(filp)->d_inode, filp, buf, count, f_pos);
@@ -261,7 +261,7 @@ ssize_t short_write(struct file *filp, const char __user *buf, size_t count,
 
 
 
-unsigned int short_poll(struct file *filp, poll_table *wait)
+static unsigned int short_poll(struct file *filp, poll_table *wait)
 {
 	return POLLIN | POLLRDNORM | POLLOUT | POLLWRNORM;
 }
@@ -282,7 +282,7 @@ struct file_operations short_fops = {
 
 /* then,  the interrupt-related device */
 
-ssize_t short_i_read (struct file *filp, char __user *buf, size_t count, loff_t *f_pos)
+static ssize_t short_i_read (struct file *filp, char __user *buf, size_t count, loff_t *f_pos)
 {
 	int count0;
 	DEFINE_WAIT(wait);
@@ -307,7 +307,7 @@ ssize_t short_i_read (struct file *filp, char __user *buf, size_t count, loff_t 
 	return count;
 }
 
-ssize_t short_i_write (struct file *filp, const char __user *buf, size_t count,
+static ssize_t short_i_write (struct file *filp, const char __user *buf, size_t count,
 		loff_t *f_pos)
 {
 	int written = 0, odd = *f_pos & 1;
@@ -337,7 +337,7 @@ struct file_operations short_i_fops = {
 	.release = short_release,
 };
 
-irqreturn_t short_interrupt(int irq, void *dev_id)
+static irqreturn_t short_interrupt(int irq, void *dev_id)
 {
 	struct timespec64 tv;
 	int written;
@@ -413,7 +413,7 @@ void short_do_tasklet (struct tasklet_struct * unused)
 }
 
 
-irqreturn_t short_wq_interrupt(int irq, void *dev_id)
+static irqreturn_t short_wq_interrupt(int irq, void *dev_id)
 {
 	/* Grab the current time information. */
 	ktime_get_real_ts64((struct timespec64 *) tv_head);
@@ -431,7 +431,7 @@ irqreturn_t short_wq_interrupt(int irq, void *dev_id)
  * Tasklet top half
  */
 
-irqreturn_t short_tl_interrupt(int irq, void *dev_id)
+static irqreturn_t short_tl_interrupt(int irq, void *dev_id)
 {
 	ktime_get_real_ts64((struct timespec64 *) tv_head); /* cast to stop 'volatile' warning */
 	short_incr_tv(&tv_head);
@@ -443,7 +443,7 @@ irqreturn_t short_tl_interrupt(int irq, void *dev_id)
 
 
 
-irqreturn_t short_sh_interrupt(int irq, void *dev_id)
+static irqreturn_t short_sh_interrupt(int irq, void *dev_id)
 {
 	int value, written;
 	struct timespec64 tv;
@@ -466,7 +466,7 @@ irqreturn_t short_sh_interrupt(int irq, void *dev_id)
 	return IRQ_HANDLED;
 }
 
-void short_kernelprobe(void)
+static void short_kernelprobe(void)
 {
 	int count = 0;
 	do {
@@ -494,14 +494,14 @@ void short_kernelprobe(void)
 		printk("short: probe failed %i times, giving up\n", count);
 }
 
-irqreturn_t short_probing(int irq, void *dev_id)
+static irqreturn_t short_probing(int irq, void *dev_id)
 {
 	if (short_irq == 0) short_irq = irq;	/* found */
 	if (short_irq != irq) short_irq = -irq; /* ambiguous */
 	return IRQ_HANDLED;
 }
 
-void short_selfprobe(void)
+static void short_selfprobe(void)
 {
 	int trials[] = {3, 5, 7, 9, 0};
 	int tried[]  = {0, 0, 0, 0, 0};
@@ -548,7 +548,7 @@ void short_selfprobe(void)
 
 /* Finally, init and cleanup */
 
-int short_init(void)
+static int short_init(void)
 {
 	int result;
 
@@ -680,7 +680,7 @@ int short_init(void)
 	return 0;
 }
 
-void short_cleanup(void)
+static void short_cleanup(void)
 {
 	if (short_irq >= 0) {
 		outb(0x0, short_base + 2);   /* disable the interrupt */

@@ -31,14 +31,14 @@
  * mapped, to avoid releasing it.
  */
 
-void scullv_vma_open(struct vm_area_struct *vma)
+static void scullv_vma_open(struct vm_area_struct *vma)
 {
 	struct scullv_dev *dev = vma->vm_private_data;
 
 	dev->vmas++;
 }
 
-void scullv_vma_close(struct vm_area_struct *vma)
+static void scullv_vma_close(struct vm_area_struct *vma)
 {
 	struct scullv_dev *dev = vma->vm_private_data;
 

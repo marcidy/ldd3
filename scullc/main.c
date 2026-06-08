@@ -119,7 +119,7 @@ static struct file_operations scullc_proc_ops = {
  * Open and close
  */
 
-int scullc_open (struct inode *inode, struct file *filp)
+static int scullc_open (struct inode *inode, struct file *filp)
 {
 	struct scullc_dev *dev; /* device information */
 
@@ -140,7 +140,7 @@ int scullc_open (struct inode *inode, struct file *filp)
 	return 0;          /* success */
 }
 
-int scullc_release (struct inode *inode, struct file *filp)
+static int scullc_release (struct inode *inode, struct file *filp)
 {
 	return 0;
 }
@@ -165,7 +165,7 @@ struct scullc_dev *scullc_follow(struct scullc_dev *dev, int n)
  * Data management: read and write
  */
 
-ssize_t scullc_read (struct file *filp, char __user *buf, size_t count,
+static ssize_t scullc_read (struct file *filp, char __user *buf, size_t count,
                 loff_t *f_pos)
 {
 	struct scullc_dev *dev = filp->private_data; /* the first listitem */
@@ -213,7 +213,7 @@ ssize_t scullc_read (struct file *filp, char __user *buf, size_t count,
 
 
 
-ssize_t scullc_write (struct file *filp, const char __user *buf, size_t count,
+static ssize_t scullc_write (struct file *filp, const char __user *buf, size_t count,
                 loff_t *f_pos)
 {
 	struct scullc_dev *dev = filp->private_data;
@@ -270,7 +270,7 @@ ssize_t scullc_write (struct file *filp, const char __user *buf, size_t count,
  * The ioctl() implementation
  */
 
-long scullc_ioctl (struct file *filp, unsigned int cmd, unsigned long arg)
+static long scullc_ioctl (struct file *filp, unsigned int cmd, unsigned long arg)
 {
 
 	int err = 0, ret = 0, tmp;
@@ -364,7 +364,7 @@ long scullc_ioctl (struct file *filp, unsigned int cmd, unsigned long arg)
  * The "extended" operations
  */
 
-loff_t scullc_llseek (struct file *filp, loff_t off, int whence)
+static loff_t scullc_llseek (struct file *filp, loff_t off, int whence)
 {
 	struct scullc_dev *dev = filp->private_data;
 	long newpos;
@@ -454,7 +454,7 @@ static void scullc_setup_cdev(struct scullc_dev *dev, int index)
  * Finally, the module stuff
  */
 
-int scullc_init(void)
+static int scullc_init(void)
 {
 	int result, i;
 	dev_t dev = MKDEV(scullc_major, 0);

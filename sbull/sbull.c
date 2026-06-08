@@ -221,7 +221,7 @@ done:
 /*
  * The direct make request version.
  */
-void sbull_make_request(struct bio *bio)
+static void sbull_make_request(struct bio *bio)
 {
 	struct sbull_dev *dev = bio->bi_bdev->bd_disk->private_data;
 	int status;
@@ -283,21 +283,10 @@ static void sbull_release(struct gendisk *disk)
 }
 
 /*
- * Look for a (simulated) media change.
- */
-int sbull_media_changed(struct gendisk *gd)
-{
-	struct sbull_dev *dev = gd->private_data;
-	
-	return dev->media_change;
-}
-
-
-/*
  * The "invalidate" function runs out of the device timer; it sets
  * a flag to simulate the removal of the media.
  */
-void sbull_invalidate(struct timer_list * ldev)
+static void sbull_invalidate(struct timer_list * ldev)
 {
         struct sbull_dev *dev = from_timer(dev, ldev, timer);
 
@@ -313,7 +302,7 @@ void sbull_invalidate(struct timer_list * ldev)
  * The ioctl() implementation
  */
 
-int sbull_ioctl (struct block_device *bdev, fmode_t mode,
+static int sbull_ioctl (struct block_device *bdev, fmode_t mode,
                  unsigned int cmd, unsigned long arg)
 {
 	long size;

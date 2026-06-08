@@ -122,7 +122,7 @@ static struct file_operations sculld_proc_ops = {
  * Open and close
  */
 
-int sculld_open (struct inode *inode, struct file *filp)
+static int sculld_open (struct inode *inode, struct file *filp)
 {
 	struct sculld_dev *dev; /* device information */
 
@@ -143,7 +143,7 @@ int sculld_open (struct inode *inode, struct file *filp)
 	return 0;          /* success */
 }
 
-int sculld_release (struct inode *inode, struct file *filp)
+static int sculld_release (struct inode *inode, struct file *filp)
 {
 	return 0;
 }
@@ -168,7 +168,7 @@ struct sculld_dev *sculld_follow(struct sculld_dev *dev, int n)
  * Data management: read and write
  */
 
-ssize_t sculld_read (struct file *filp, char __user *buf, size_t count,
+static ssize_t sculld_read (struct file *filp, char __user *buf, size_t count,
                 loff_t *f_pos)
 {
 	struct sculld_dev *dev = filp->private_data; /* the first listitem */
@@ -216,7 +216,7 @@ ssize_t sculld_read (struct file *filp, char __user *buf, size_t count,
 
 
 
-ssize_t sculld_write (struct file *filp, const char __user *buf, size_t count,
+static ssize_t sculld_write (struct file *filp, const char __user *buf, size_t count,
                 loff_t *f_pos)
 {
 	struct sculld_dev *dev = filp->private_data;
@@ -274,7 +274,7 @@ ssize_t sculld_write (struct file *filp, const char __user *buf, size_t count,
  * The ioctl() implementation
  */
 
-long sculld_ioctl (struct file *filp, unsigned int cmd, unsigned long arg)
+static long sculld_ioctl (struct file *filp, unsigned int cmd, unsigned long arg)
 {
 
 	int err = 0, ret = 0, tmp;
@@ -368,7 +368,7 @@ long sculld_ioctl (struct file *filp, unsigned int cmd, unsigned long arg)
  * The "extended" operations
  */
 
-loff_t sculld_llseek (struct file *filp, loff_t off, int whence)
+static loff_t sculld_llseek (struct file *filp, loff_t off, int whence)
 {
 	struct sculld_dev *dev = filp->private_data;
 	long newpos;
@@ -395,12 +395,6 @@ loff_t sculld_llseek (struct file *filp, loff_t off, int whence)
 }
 
  
-/*
- * Mmap *is* available, but confined in a different file
- */
-extern int sculld_mmap(struct file *filp, struct vm_area_struct *vma);
-
-
 /*
  * The fops
  */
@@ -485,7 +479,7 @@ static void sculld_register_dev(struct sculld_dev *dev, int index)
  * Finally, the module stuff
  */
 
-int sculld_init(void)
+static int sculld_init(void)
 {
 	int result, i;
 	dev_t dev = MKDEV(sculld_major, 0);

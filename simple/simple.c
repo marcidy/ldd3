@@ -52,13 +52,13 @@ static int simple_release(struct inode *inode, struct file *filp)
  * Common VMA ops.
  */
 
-void simple_vma_open(struct vm_area_struct *vma)
+static void simple_vma_open(struct vm_area_struct *vma)
 {
 	printk(KERN_NOTICE "Simple VMA open, virt %lx, phys %lx\n",
 			vma->vm_start, vma->vm_pgoff << PAGE_SHIFT);
 }
 
-void simple_vma_close(struct vm_area_struct *vma)
+static void simple_vma_close(struct vm_area_struct *vma)
 {
 	printk(KERN_NOTICE "Simple VMA close.\n");
 }

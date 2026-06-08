@@ -238,7 +238,7 @@ static void scull_remove_proc(void)
  * Open and close
  */
 
-int scull_open(struct inode *inode, struct file *filp)
+static int scull_open(struct inode *inode, struct file *filp)
 {
 	struct scull_dev *dev; /* device information */
 
@@ -255,14 +255,14 @@ int scull_open(struct inode *inode, struct file *filp)
 	return 0;          /* success */
 }
 
-int scull_release(struct inode *inode, struct file *filp)
+static int scull_release(struct inode *inode, struct file *filp)
 {
 	return 0;
 }
 /*
  * Follow the list
  */
-struct scull_qset *scull_follow(struct scull_dev *dev, int n)
+static struct scull_qset *scull_follow(struct scull_dev *dev, int n)
 {
 	struct scull_qset *qs = dev->data;
 
@@ -569,7 +569,7 @@ struct file_operations scull_fops = {
  * Thefore, it must be careful to work correctly even if some of the items
  * have not been initialized
  */
-void scull_cleanup_module(void)
+static void scull_cleanup_module(void)
 {
 	int i;
 	dev_t devno = MKDEV(scull_major, scull_minor);
@@ -613,7 +613,7 @@ static void scull_setup_cdev(struct scull_dev *dev, int index)
 }
 
 
-int scull_init_module(void)
+static int scull_init_module(void)
 {
 	int result, i;
 	dev_t dev = 0;
