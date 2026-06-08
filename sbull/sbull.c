@@ -147,7 +147,7 @@ done:
  * blq_rq_cur_bytes is the kernel function to use, but it requires
  * a request, which is not easily available in this context.
  */
-static int inline bio_cur_bytes(struct bio *bio)
+static inline int bio_cur_bytes(struct bio *bio)
 {
 	if (!bio)
 		return 0;
