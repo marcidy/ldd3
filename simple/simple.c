@@ -107,7 +107,7 @@ static vm_fault_t simple_vma_nopage(struct vm_fault *vmf)
 	if (!pfn_valid(pageframe))
 		return VM_FAULT_SIGBUS;
 	pageptr = pfn_to_page(pageframe);
-	printk (KERN_NOTICE "page->index = %ld mapping %p\n", pageptr->index, pageptr->mapping);
+	printk (KERN_NOTICE "page->index = %ld mapping %p\n", pageptr->__folio_index, pageptr->mapping);
 	printk (KERN_NOTICE "Page frame %ld\n", pageframe);
 	get_page(pageptr);
 	vmf->page = pageptr;
