@@ -65,7 +65,7 @@ static struct tty_port tiny_tty_port[TINY_TTY_MINORS];
 
 static void tiny_timer(struct timer_list *t)
 {
-	struct tiny_serial *tiny = from_timer(tiny, t, timer);
+	struct tiny_serial *tiny = timer_container_of(tiny, t, timer);
 	struct tty_struct *tty;
 	struct tty_port *port;
 	int i;

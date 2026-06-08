@@ -288,7 +288,7 @@ static void sbull_release(struct gendisk *disk)
  */
 static void sbull_invalidate(struct timer_list * ldev)
 {
-        struct sbull_dev *dev = from_timer(dev, ldev, timer);
+        struct sbull_dev *dev = timer_container_of(dev, ldev, timer);
 
 	spin_lock(&dev->lock);
 	if (dev->users || !dev->data) 
