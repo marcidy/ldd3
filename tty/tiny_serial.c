@@ -219,7 +219,7 @@ static void tiny_shutdown(struct uart_port *port)
 	/* Do any hardware specific stuff here */
 
 	/* shut down our timer */
-	del_timer(timer);
+	timer_delete(timer);
 }
 
 static const char *tiny_type(struct uart_port *port)

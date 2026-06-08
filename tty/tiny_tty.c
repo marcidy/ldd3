@@ -151,7 +151,7 @@ static void do_close(struct tiny_serial *tiny)
 		/* Do any hardware specific stuff here */
 
 		/* shut down our timer */
-		del_timer(&tiny->timer);
+		timer_delete(&tiny->timer);
 	}
 exit:
 	mutex_unlock(&tiny->mutex);
@@ -566,7 +566,7 @@ static void __exit tiny_exit(void)
 				do_close(tiny);
 
 			/* shut down our timer and free the memory */
-			del_timer(&tiny->timer);
+			timer_delete(&tiny->timer);
 			kfree(tiny);
 			tiny_table[i] = NULL;
 		}

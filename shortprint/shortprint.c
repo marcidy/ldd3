@@ -336,7 +336,7 @@ static void shortp_do_work(struct work_struct *work)
 	if (shortp_out_head == shortp_out_tail) { /* empty */
 		shortp_output_active = 0;
 		wake_up_interruptible(&shortp_empty_queue);
-		del_timer(&shortp_timer);  
+		timer_delete(&shortp_timer);  
 	}
 	/* Nope, write another byte */
 	else
@@ -505,7 +505,7 @@ static void shortp_cleanup(void)
 	/* Don't leave any timers floating around.  Note that any active output
 	   is effectively stopped by turning off the interrupt */
 	if (shortp_output_active)
-		del_timer_sync (&shortp_timer);
+		timer_delete_sync (&shortp_timer);
 	flush_workqueue(shortp_workqueue);
 	destroy_workqueue(shortp_workqueue);
 

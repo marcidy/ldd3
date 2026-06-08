@@ -254,7 +254,7 @@ static int sbull_open(struct gendisk *disk, fmode_t mode)
 {
 	struct sbull_dev *dev = disk->private_data;
 
-	del_timer_sync(&dev->timer);
+	timer_delete_sync(&dev->timer);
 	spin_lock(&dev->lock);
 	if (! dev->users) 
 	{
@@ -483,7 +483,7 @@ static void sbull_exit(void)
 	for (i = 0; i < ndevices; i++) {
 		struct sbull_dev *dev = Devices + i;
 
-		del_timer_sync(&dev->timer);
+		timer_delete_sync(&dev->timer);
 		if (dev->gd) {
 			del_gendisk(dev->gd);
 			put_disk(dev->gd);
