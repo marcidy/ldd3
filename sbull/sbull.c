@@ -397,7 +397,7 @@ static void setup_device(struct sbull_dev *dev, int which)
 		break;
 
 	    case RM_FULL:
-		ret = blk_mq_alloc_sq_tag_set(&dev->tag_set, &mq_ops_full, 128, BLK_MQ_F_SHOULD_MERGE);
+		ret = blk_mq_alloc_sq_tag_set(&dev->tag_set, &mq_ops_full, 128, 0);
 		if (!ret)
 			goto out_vfree;
 		break;
@@ -407,7 +407,7 @@ static void setup_device(struct sbull_dev *dev, int which)
         	/* fall into.. */
 	
 	    case RM_SIMPLE:
-		ret = blk_mq_alloc_sq_tag_set(&dev->tag_set, &mq_ops_simple, 128, BLK_MQ_F_SHOULD_MERGE);
+		ret = blk_mq_alloc_sq_tag_set(&dev->tag_set, &mq_ops_simple, 128, 0);
 		if (!ret)
 			goto out_vfree;
 		break;
