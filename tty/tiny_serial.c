@@ -58,7 +58,7 @@ static void tiny_enable_ms(struct uart_port *port)
 
 static void tiny_tx_chars(struct uart_port *port)
 {
-	struct circ_buf *xmit = &port->state->xmit;
+	struct tty_port *tport = &port->state->port;
 	int count;
 
 	if (port->x_char) {
@@ -67,24 +67,28 @@ static void tiny_tx_chars(struct uart_port *port)
 		port->x_char = 0;
 		return;
 	}
-	if (uart_circ_empty(xmit) || uart_tx_stopped(port)) {
+	if (kfifo_is_empty(&tport->xmit_fifo) || uart_tx_stopped(port)) {
 		tiny_stop_tx(port);
 		return;
 	}
 
 	count = port->fifosize >> 1;
 	do {
-		pr_debug("wrote %2x", xmit->buf[xmit->tail]);
-		xmit->tail = (xmit->tail + 1) & (UART_XMIT_SIZE - 1);
+		unsigned char c;
+
+		if(!uart_fifo_get(port, &c))
+			break;
+
+		pr_debug("wrote %2x", c);
 		port->icount.tx++;
-		if (uart_circ_empty(xmit))
+		if (kfifo_is_empty(&tport->xmit_fifo))
 			break;
 	} while (--count > 0);
 
-	if (uart_circ_chars_pending(xmit) < WAKEUP_CHARS)
+	if (kfifo_len(&tport->xmit_fifo) < WAKEUP_CHARS)
 		uart_write_wakeup(port);
 
-	if (uart_circ_empty(xmit))
+	if (kfifo_is_empty(&tport->xmit_fifo))
 		tiny_stop_tx(port);
 }
 
