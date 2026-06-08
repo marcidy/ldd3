@@ -229,7 +229,7 @@ static const struct file_operations jiq_read_tasklet_fops = {
 
 static void jiq_timedout(struct timer_list *t)
 {
-	struct clientdata *data = from_timer(data, t, jiq_timer);
+	struct clientdata *data = timer_container_of(data, t, jiq_timer);
 	jiq_print(data);            /* print a line */
 	wake_up_interruptible(&jiq_wait);  /* awake the process */
 }
