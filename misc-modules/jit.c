@@ -167,7 +167,7 @@ struct jit_data {
 
 static void jit_timer_fn(struct timer_list *t)
 {
-	struct jit_data *data = from_timer(data, t, timer);
+	struct jit_data *data = timer_container_of(data, t, timer);
 	unsigned long j = jiffies;
 	seq_printf(data->m, "%9li  %3li     %i    %6i   %i   %s\n",
 			     j, j - data->prevjiffies, in_interrupt() ? 1 : 0,
